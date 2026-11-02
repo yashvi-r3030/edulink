@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#F5F0E6" />
+  <title>EduLink — Where Learning Meets Opportunity</title>
+  <style>
+    :root {
+      --cream: #F5F0E6;
+      --emerald: #174C3B;
+      --sage: #9BAE9A;
+      --burgundy: #702D3B;
+      --white: #FFFDF9;
+      --charcoal: #292D29;
+      --muted: #716D65;
+      --line: #E4DDD1;
+      --soft-green: #E8EEE4;
+      --soft-burgundy: #F2E7E8;
+      --shadow: 0 18px 55px rgba(48, 45, 37, .08);
+      --radius: 22px;
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--charcoal);
+      background: var(--cream);
+      font-family: "DM Sans", "Segoe UI", Arial, sans-serif;
+    }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    .app-shell { min-height: 100vh; position: relative; overflow: hidden; }
+    .app-shell::before, .app-shell::after {
+      content: ""; position: fixed; z-index: 0; pointer-events: none; border-radius: 50%; filter: blur(1px);
+    }
+    .app-shell::before { width: 280px; height: 280px; top: -180px; right: -105px; background: rgba(155,174,154,.16); }
+    .app-shell::after { width: 230px; height: 230px; bottom: -175px; left: -110px; background: rgba(112,45,59,.08); }
+    .screen { display: none; min-height: 100vh; position: relative; z-index: 1; padding: 28px 18px 34px; animation: fadeIn .32s ease; }
+    .screen.active { display: flex; flex-direction: column; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
+    .screen-inner { width: min(100%, 920px); margin: 0 auto; display: flex; flex-direction: column; flex: 1; }
+    .screen-inner.narrow { width: min(100%, 700px); }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 22px; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; color: var(--emerald); text-decoration: none; }
+    .brand svg { width: 39px; height: 39px; flex: 0 0 auto; }
+    .brand-name { font: 700 25px/1 Georgia, serif; letter-spacing: -.7px; }
+    .brand-tagline { display: block; color: var(--burgundy); font: italic 11px/1.4 Georgia, serif; margin-top: 4px; }
+    .step-pill { border: 1px solid var(--line); color: var(--emerald); background: rgba(255,253,249,.72); border-radius: 999px; padding: 8px 13px; font-size: 12px; white-space: nowrap; }
+    .progress { height: 5px; width: min(100%, 480px); border-radius: 999px; background: #E6DFD3; margin: 0 auto 24px; overflow: hidden; }
+    .progress > span { height: 100%; display: block; border-radius: inherit; background: var(--burgundy); transition: width .25s ease; }
+    .page-heading { text-align: center; margin: 4px auto 24px; max-width: 720px; }
+    .eyebrow { color: var(--burgundy); font-size: 11px; font-weight: 700; letter-spacing: 1.7px; text-transform: uppercase; margin: 0 0 10px; }
+    h1, h2, h3, p { margin-top: 0; }
+    h1 { color: var(--emerald); font: 700 clamp(30px, 5vw, 43px)/1.12 Georgia, "Times New Roman", serif; letter-spacing: -.8px; margin: 0 0 11px; }
+    h2 { color: var(--emerald); font: 700 24px/1.2 Georgia, serif; margin: 0 0 13px; }
+    h3 { color: var(--emerald); font-size: 16px; margin: 0; }
+    .intro { color: var(--muted); font-size: 14px; line-height: 1.7; margin: 0 auto; max-width: 600px; }
+    .panel { background: var(--white); border: 1px solid rgba(228,221,209,.8); border-radius: var(--radius); padding: 24px; box-shadow: var(--shadow); }
+    .panel + .panel { margin-top: 22px; }
+    .section-title { color: var(--emerald); font-size: 19px; font-weight: 750; letter-spacing: -.2px; margin: 0 0 20px; }
+    .section-title span { color: var(--burgundy); margin-right: 7px; font-size: 13px; letter-spacing: 1px; }
+    .field-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 17px 18px; }
+    .field { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+    .field.full { grid-column: 1 / -1; }
+    label, .field-label { color: var(--charcoal); font-size: 13px; font-weight: 650; }
+    input, select, textarea {
+      width: 100%; border: 1px solid #DED8CD; border-radius: 11px; padding: 13px 14px;
+      background: #FBF9F4; color: var(--charcoal); outline: none; transition: border .18s, box-shadow .18s;
+    }
+    input, select { min-height: 47px; }
+    textarea { min-height: 82px; resize: vertical; line-height: 1.5; }
+    input:focus, select:focus, textarea:focus { border-color: var(--sage); box-shadow: 0 0 0 3px rgba(155,174,154,.2); }
+    input::placeholder, textarea::placeholder { color: #A49E94; }
+    .hint { color: #898379; font-size: 11px; line-height: 1.5; }
+    .button-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 24px; }
+    .btn { border: 0; border-radius: 12px; padding: 13px 20px; min-height: 46px; font-weight: 650; transition: transform .15s, filter .15s, background .15s; }
+    .btn:hover { filter: brightness(.97); transform: translateY(-1px); }
+    .btn:active { transform: translateY(0); }
+    .btn-primary { color: var(--white); background: var(--burgundy); box-shadow: 0 7px 18px rgba(112,45,59,.16); }
+    .btn-secondary { color: var(--emerald); background: transparent; border: 1px solid #C9D2C5; }
+    .btn-light { color: var(--burgundy); background: var(--soft-burgundy); }
+    .btn-small { min-height: 0; padding: 7px 11px; font-size: 11px; font-weight: 500; border-radius: 8px; }
+    .text-button { border: 0; padding: 5px 0; background: transparent; color: var(--burgundy); font-size: 13px; font-weight: 650; text-decoration: underline; text-underline-offset: 3px; }
+    .center { text-align: center; }
+    .muted { color: var(--muted); }
+    .footer-tagline { margin-top: auto; padding-top: 24px; text-align: center; color: var(--muted); font: italic 12px Georgia, serif; }
+
+    /* Intro and welcome */
+    .splash { justify-content: center; align-items: center; text-align: center; }
+    .splash-content { width: min(100%, 650px); margin: auto; display: flex; flex-direction: column; align-items: center; gap: 18px; }
+    .logo-large { width: 94px; height: 94px; }
+    .splash-brand { font: 700 clamp(44px, 8vw, 62px)/1 Georgia, serif; letter-spacing: -2px; color: var(--emerald); margin: 0; }
+    .splash-tagline { font: italic 16px Georgia, serif; color: var(--burgundy); margin: 0; }
+    .welcome-label { color: var(--emerald); background: #E5EBDD; border-radius: 8px; padding: 8px 13px; font-size: 10px; letter-spacing: 1.7px; font-weight: 750; }
+    .welcome-copy { color: var(--burgundy); max-width: 480px; line-height: 1.7; font-size: 15px; }
+    .welcome-title { font-size: clamp(38px, 7vw, 56px); }
+    .login-line { color: var(--muted); font-size: 13px; margin-top: 1px; }
+
+    /* Selectable interest and skill cards */
+    .interest-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 15px; }
+    .interest-card { border: 1px solid var(--line); border-radius: 17px; background: #FFFEFB; padding: 17px; min-height: 172px; display: flex; flex-direction: column; gap: 9px; position: relative; transition: border .18s, background .18s, transform .18s; }
+    .interest-card.selected { border: 2px solid var(--emerald); background: #F2F6EF; padding: 16px; }
+    .interest-card:hover { transform: translateY(-2px); }
+    .interest-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .interest-icon { width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center; color: var(--emerald); background: var(--soft-green); font-size: 19px; }
+    .checkmark { width: 20px; height: 20px; border: 1px solid #C9C2B7; border-radius: 6px; display: grid; place-items: center; color: white; font-size: 12px; }
+    .selected .checkmark { background: var(--emerald); border-color: var(--emerald); }
+    .interest-card h3 { font-size: 15px; }
+    .interest-card p { color: var(--muted); font-size: 12px; line-height: 1.55; margin: 0; }
+    .interest-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; }
+    .view-link { border: 0; background: transparent; padding: 4px 0; color: var(--burgundy); font-size: 11px; text-decoration: underline; text-underline-offset: 3px; }
+    .selected-summary { margin-top: 18px; border: 1px dashed #C8D2C3; background: rgba(232,238,228,.55); border-radius: 13px; padding: 13px 15px; }
+    .summary-title { font-size: 12px; color: var(--emerald); font-weight: 700; margin-bottom: 9px; }
+    .chip-list { display: flex; flex-wrap: wrap; gap: 7px; }
+    .chip { border-radius: 999px; display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; font-size: 11px; color: var(--emerald); border: 1px solid #C9D8C5; background: #F1F6EF; }
+    .chip button { color: inherit; border: 0; background: transparent; padding: 0; font-size: 13px; line-height: 1; }
+    .empty-note { font-size: 12px; color: #8E887F; }
+    .skill-group + .skill-group { margin-top: 17px; }
+    .skill-group-title { color: var(--emerald); font-weight: 700; font-size: 12px; margin-bottom: 9px; }
+    .skill-options { display: flex; flex-wrap: wrap; gap: 8px; }
+    .skill-option { border: 1px solid #DDD7CB; color: #5B5D55; background: #FBF9F4; border-radius: 999px; padding: 8px 12px; font-size: 11px; transition: .15s; }
+    .skill-option.active { background: var(--soft-green); border-color: var(--emerald); color: var(--emerald); font-weight: 650; }
+    .inline-entry { display: flex; gap: 9px; align-items: stretch; }
+    .inline-entry input { flex: 1; min-width: 0; }
+    .radio-row { display: flex; gap: 10px; flex-wrap: wrap; }
+    .radio-choice { display: inline-flex; gap: 8px; align-items: center; border: 1px solid var(--line); padding: 10px 13px; border-radius: 10px; background: #FBF9F4; font-size: 12px; color: var(--charcoal); }
+    .radio-choice input { width: auto; min-height: 0; accent-color: var(--burgundy); }
+
+    /* Career and job cards */
+    .based-on { margin-bottom: 24px; text-align: center; }
+    .based-on .panel { padding: 20px; }
+    .career-list, .job-list { width: min(100%, 680px); margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+    .career-card, .job-card { background: var(--white); border: 1px solid var(--line); border-radius: 19px; padding: 21px 22px; text-align: center; box-shadow: 0 9px 28px rgba(48,45,37,.045); }
+    .career-icon, .job-icon { width: 47px; height: 47px; margin: 0 auto 10px; display: grid; place-items: center; border-radius: 14px; background: var(--soft-green); color: var(--emerald); font-size: 23px; }
+    .career-card h3, .job-card h3 { font: 700 19px Georgia, serif; margin: 0 0 8px; }
+    .match-badge { display: inline-block; padding: 5px 10px; border-radius: 999px; background: #EAF1E7; color: var(--emerald); font-size: 10px; font-weight: 700; margin-bottom: 10px; }
+    .match-badge.good { color: var(--burgundy); background: var(--soft-burgundy); }
+    .career-description, .job-description { color: var(--muted); font-size: 12px; line-height: 1.6; max-width: 520px; margin: 0 auto 10px; }
+    .why-title { color: var(--emerald); font-size: 12px; font-weight: 700; margin: 8px 0 4px; }
+    .why-text { color: #69665F; font-size: 12px; line-height: 1.55; max-width: 520px; margin: 0 auto 12px; }
+    .career-button { border: 1px solid #D8BFC4; border-radius: 8px; padding: 6px 10px; color: var(--burgundy); background: transparent; font-size: 10px; font-weight: 500; }
+    .career-button:hover { background: var(--soft-burgundy); }
+    .job-meta { color: var(--muted); font-size: 11px; margin: 0 0 10px; }
+    .salary-preview { font-size: 15px; font-weight: 750; color: var(--emerald); margin: 11px 0 3px; }
+    .salary-note { font-size: 10px; color: #918B81; margin: 0 0 12px; }
+    .job-tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 11px 0; }
+    .job-tag { color: #5F625A; background: #F4F1EB; border: 1px solid #E4DED3; padding: 5px 8px; border-radius: 999px; font-size: 10px; }
+    .job-footer { color: var(--muted); font-size: 11px; margin: 10px 0 12px; }
+    .disclaimer { font-size: 11px; color: #817B72; text-align: center; line-height: 1.6; margin: 20px auto 0; max-width: 650px; }
+    .empty-state { background: var(--white); border: 1px dashed #C9D2C5; border-radius: 16px; padding: 28px; text-align: center; color: var(--muted); }
+
+    /* Modal */
+    .modal-backdrop { display: none; position: fixed; inset: 0; z-index: 20; background: rgba(35,38,33,.45); padding: 18px; align-items: center; justify-content: center; }
+    .modal-backdrop.open { display: flex; }
+    .modal { width: min(100%, 460px); max-height: min(85vh, 690px); overflow: auto; background: var(--white); border-radius: 20px; padding: 24px; box-shadow: 0 25px 80px rgba(0,0,0,.2); animation: pop .18s ease; }
+    @keyframes pop { from { opacity: 0; transform: scale(.97) translateY(7px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+    .modal-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+    .modal-head h2 { font-size: 23px; margin: 0; }
+    .modal-close { width: 30px; height: 30px; border: 0; border-radius: 50%; background: #F1EEE8; color: var(--charcoal); font-size: 18px; line-height: 1; }
+    .modal-label { color: var(--burgundy); text-transform: uppercase; font-size: 10px; letter-spacing: 1.2px; font-weight: 750; margin: 15px 0 5px; }
+    .modal-copy { color: #615E57; font-size: 13px; line-height: 1.7; margin: 0; }
+    .modal-actions { display: flex; justify-content: flex-end; margin-top: 20px; }
+    .notice { display: none; border-radius: 10px; padding: 11px 13px; font-size: 12px; line-height: 1.5; margin-top: 14px; }
+    .notice.show { display: block; }
+    .notice.error { background: #F8EDEE; border: 1px solid #E8C9CE; color: #7B2637; }
+    .notice.success { background: #EDF3EA; border: 1px solid #CEDCC9; color: #28543B; }
+    .form-switch { text-align: center; margin-top: 17px; color: var(--muted); font-size: 13px; }
+
+    /* Thank you */
+    .thankyou { justify-content: center; align-items: center; text-align: center; }
+    .thankyou-card { width: min(100%, 620px); margin: auto; display: flex; flex-direction: column; align-items: center; gap: 20px; }
+    .thankyou-logo { width: 65px; height: 65px; }
+    .thankyou-wordmark { color: var(--emerald); font: 700 36px Georgia, serif; margin: 0; }
+    .thankyou-tagline { color: var(--burgundy); font: italic 13px Georgia, serif; margin: -12px 0 8px; }
+    .thankyou-message { width: 100%; padding: 27px 18px; background: #E8EEE4; border-radius: 20px; }
+    .thankyou-message h1 { color: var(--burgundy); font: 900 clamp(44px, 9vw, 64px)/1 Georgia, serif; letter-spacing: 1px; margin: 0 0 13px; }
+    .thankyou-message p { color: var(--emerald); font-size: 19px; font-weight: 700; margin: 0; }
+    .thankyou-note { color: var(--muted); font-size: 13px; margin: 0; }
+
+    @media (max-width: 720px) {
+      .screen { padding: 20px 14px 28px; }
+      .interest-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+      .panel { padding: 19px; }
+      .career-card, .job-card { padding: 19px 15px; }
+    }
+    @media (max-width: 480px) {
+      .field-grid { grid-template-columns: 1fr; }
+      .field.full { grid-column: auto; }
+      .interest-grid { grid-template-columns: 1fr; }
+      .interest-card { min-height: 150px; }
+      .topbar { margin-bottom: 16px; }
+      .brand-name { font-size: 22px; }
+      .step-pill { font-size: 10px; padding: 7px 10px; }
+      .button-row { flex-wrap: wrap; }
+      .button-row .btn { flex: 1; }
+      .inline-entry { flex-direction: column; }
+      .inline-entry .btn { width: 100%; }
+      .thankyou-message p { font-size: 16px; }
+    }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+  <!-- PAGE 1: LOGO INTRO -->
+  <section class="screen splash active" id="screen-logo" aria-label="EduLink logo">
+    <div class="splash-content">
+      <svg class="logo-large" viewBox="0 0 120 120" role="img" aria-label="EduLink open book and pathway logo">
+        <path d="M12 34 Q34 25 58 43 Q82 25 108 34 L108 84 Q82 76 58 94 Q34 76 12 84 Z" fill="#FFFDF9" stroke="#174C3B" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M58 44 L58 94" stroke="#174C3B" stroke-width="3"/>
+        <path d="M25 46 Q39 43 50 51 M25 58 Q39 55 50 63 M70 51 Q85 42 97 46 M70 63 Q85 55 97 58" fill="none" stroke="#9BAE9A" stroke-width="3" stroke-linecap="round"/>
+        <path d="M58 43 C65 31 75 28 84 18" fill="none" stroke="#702D3B" stroke-width="4" stroke-linecap="round"/>
+        <path d="M76 19 L85 17 L83 27" fill="none" stroke="#702D3B" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="87" cy="14" r="4" fill="#9BAE9A"/>
+      </svg>
+      <h1 class="splash-brand">EduLink</h1>
+      <p class="splash-tagline">Where Learning Meets Opportunity.</p>
+      <button class="btn btn-primary" type="button" onclick="goTo('welcome')">Continue <span aria-hidden="true">→</span></button>
+    </div>
+  </section>
+
+  <!-- PAGE 2: WELCOME -->
+  <section class="screen splash" id="screen-welcome" aria-label="Welcome to EduLink">
+    <div class="splash-content">
+      <div class="welcome-label">YOUR FUTURE STARTS HERE</div>
+      <svg viewBox="0 0 180 112" width="180" height="112" aria-hidden="true">
+        <path d="M20 79 Q53 58 89 81 Q125 58 160 79 L160 96 Q124 78 90 101 Q54 78 20 96 Z" fill="#FFFDF9" stroke="#174C3B" stroke-width="3"/>
+        <path d="M90 81 L90 101 M42 79 Q62 72 78 85 M102 85 Q122 72 140 79" fill="none" stroke="#9BAE9A" stroke-width="3" stroke-linecap="round"/>
+        <path d="M90 77 C96 60 108 49 126 36" fill="none" stroke="#702D3B" stroke-width="4" stroke-linecap="round"/>
+        <path d="M115 36 L127 34 L124 46" fill="none" stroke="#702D3B" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="133" cy="27" r="5" fill="#9BAE9A"/><circle cx="46" cy="35" r="4" fill="#702D3B" opacity=".65"/>
+      </svg>
+      <h1 class="welcome-title">Your Potential<br/>Has No Limits.</h1>
+      <p class="welcome-copy">Discover your strengths, explore your interests, and find opportunities that move you forward.</p>
+      <button class="btn btn-primary" type="button" onclick="goTo('interests')">Begin Your Journey <span aria-hidden="true">→</span></button>
+      <p class="login-line">Already have an account? <button class="text-button" type="button" onclick="openLogin()">Log in</button></p>
+    </div>
+  </section>
+
+  <!-- PAGE 3: INTERESTS -->
+  <section class="screen" id="screen-interests" aria-label="Discover interests">
+    <div class="screen-inner">
+      <header class="topbar">
+        <a class="brand" href="#" onclick="goTo('welcome');return false;" aria-label="EduLink home">
+          <svg viewBox="0 0 120 120" aria-hidden="true"><path d="M12 34 Q34 25 58 43 Q82 25 108 34 L108 84 Q82 76 58 94 Q34 76 12 84 Z" fill="#FFFDF9" stroke="#174C3B" stroke-width="5"/><path d="M58 44 L58 94" stroke="#174C3B" stroke-width="4"/><path d="M58 43 C65 31 75 28 84 18" fill="none" stroke="#702D3B" stroke-width="5" stroke-linecap="round"/><path d="M76 19 L85 17 L83 27" fill="none" stroke="#702D3B" stroke-width="5" stroke-linecap="round"/></svg>
+          <span><span class="brand-name">EduLink</span><span class="brand-tagline">Where Learning Meets Opportunity.</span></span>
+        </a>
+        <span class="step-pill">Step 1 of 5</span>
+      </header>
+      <div class="progress"><span style="width:20%"></span></div>
+      <div class="page-heading">
+        <p class="eyebrow">START WITH WHAT YOU LOVE</p>
+        <h1>Find Your Interests.<br/>Explore Your Possibilities.</h1>
+        <p class="intro">Choose one or more fields that interest you. You can explore each field before selecting it.</p>
+      </div>
+      <div class="interest-grid" id="interestGrid"></div>
+      <div class="selected-summary">
+        <div class="summary-title">Your selected interests</div>
+        <div class="chip-list" id="selectedInterests"><span class="empty-note">Your selected fields will appear here.</span></div>
+      </div>
+      <div id="interestNotice" class="notice error" role="alert">Please select at least one interest to continue.</div>
+      <div class="button-row">
+        <button class="btn btn-secondary" type="button" onclick="goTo('welcome')">← Back</button>
+        <button class="btn btn-primary" type="button" onclick="continueFromInterests()">Continue →</button>
+      </div>
+      <div class="footer-tagline">Your Skills. Your Future. Your Connection.</div>
+    </div>
+  </section>
+
+  <!-- PAGE 4: ACCOUNT -->
+  <section class="screen" id="screen-account" aria-label="Create account or log in">
+    <div class="screen-inner narrow">
+      <header class="topbar">
+        <a class="brand" href="#" onclick="goTo('welcome');return false;" aria-label="EduLink home"><span class="brand-name">EduLink</span></a>
+        <span class="step-pill">Step 2 of 5</span>
+      </header>
+      <div class="progress"><span id="accountProgress" style="width:40%"></span></div>
+      <div class="page-heading">
+        <p class="eyebrow">A NEW STEP FORWARD</p>
+        <h1 id="accountHeading">Create Your Account</h1>
+        <p class="intro" id="accountIntro">Create your account to continue building your student profile.</p>
+      </div>
+      <form class="panel" id="accountForm" novalidate>
+        <div id="registerFields" class="field-grid">
+          <div class="field full"><label for="fullName">Full Name</label><input id="fullName" name="fullName" type="text" placeholder="Enter your full name" autocomplete="name" required /></div>
+          <div class="field"><label for="email">Email Address</label><input id="email" name="email" type="email" placeholder="name@example.com" autocomplete="email" required /></div>
+          <div class="field"><label for="mobile">Mobile Number</label><input id="mobile" name="mobile" type="tel" inputmode="numeric" placeholder="Enter mobile number" autocomplete="tel" required /></div>
+          <div class="field"><label for="password">Password</label><input id="password" name="password" type="password" placeholder="Create a password" autocomplete="new-password" required /></div>
+          <div class="field"><label for="confirmPassword">Confirm Password</label><input id="confirmPassword" name="confirmPassword" type="password" placeholder="Confirm your password" autocomplete="new-password" required /></div>
+        </div>
+        <div id="loginFields" class="field-grid" hidden>
+          <div class="field full"><label for="loginEmail">Email Address</label><input id="loginEmail" type="email" placeholder="Enter your registered email" autocomplete="email" /></div>
+          <div class="field full"><label for="loginPassword">Password</label><input id="loginPassword" type="password" placeholder="Enter your password" autocomplete="current-password" /></div>
+          <div class="field full" style="align-items:flex-end;margin-top:-8px"><button class="text-button" type="button" onclick="forgotPassword()">Forgot Password?</button></div>
+        </div>
+        <p class="hint" style="margin:14px 0 0">Student project demo: account information is stored only in this browser. Do not use a real or reused password.</p>
+        <div id="accountNotice" class="notice" role="alert"></div>
+        <div class="button-row">
+          <button class="btn btn-secondary" type="button" onclick="goTo('interests')">← Back</button>
+          <button class="btn btn-primary" type="submit" id="accountSubmit">Create Account</button>
+        </div>
+        <div class="form-switch" id="formSwitch">Already have an account? <button class="text-button" type="button" onclick="setAccountMode('login')">Log in</button></div>
+      </form>
+      <div class="footer-tagline">Your Skills. Your Future. Your Connection.</div>
+    </div>
+  </section>
+
+  <!-- PAGE 5: PROFILE AND SKILLS -->
+  <section class="screen" id="screen-profile" aria-label="Student profile and skills assessment">
+    <div class="screen-inner narrow">
+      <header class="topbar">
+        <a class="brand" href="#" onclick="goTo('welcome');return false;"><span class="brand-name">EduLink</span></a>
+        <span class="step-pill">Step 3 of 5</span>
+      </header>
+      <div class="progress"><span style="width:60%"></span></div>
+      <div class="page-heading">
+        <p class="eyebrow">YOUR JOURNEY, YOUR WAY</p>
+        <h1>Let's Build Your Profile</h1>
+        <p class="intro">Tell us about your education and skills so we can find opportunities that suit you.</p>
+      </div>
+      <form id="profileForm" novalidate>
+        <div class="panel">
+          <h2 class="section-title"><span>01 ·</span> Education Details</h2>
+          <div class="field-grid">
+            <div class="field"><label for="educationLevel">Current Education Level</label><input id="educationLevel" type="text" placeholder="e.g. Undergraduate" required /></div>
+            <div class="field"><label for="course">Course / Degree</label><input id="course" type="text" placeholder="e.g. BCA, BBA, B.Com" required /></div>
+            <div class="field full"><label for="college">College / University</label><input id="college" type="text" placeholder="Enter your institution name" required /></div>
+            <div class="field"><label for="gradYear">Graduation Year</label><input id="gradYear" type="text" inputmode="numeric" placeholder="e.g. 2027" required /></div>
+          </div>
+        </div>
+        <div class="panel" style="margin-top:24px">
+          <h2 class="section-title"><span>02 ·</span> Skills Assessment</h2>
+          <div class="skill-group">
+            <div class="field-label">What skills do you already have?</div>
+            <p class="hint" style="margin:5px 0 10px">Select any skills that apply to you.</p>
+            <div class="skill-options" id="existingSkills"></div>
+            <div class="field" style="margin-top:12px"><label for="customSkills">Add another skill</label>
+              <div class="inline-entry"><input id="customSkills" type="text" placeholder="Type another skill" /><button class="btn btn-secondary" type="button" onclick="addCustomSkill('existing')">Add skill</button></div>
+            </div>
+            <div class="chip-list" id="customExistingList" style="margin-top:9px"></div>
+          </div>
+          <div class="skill-group">
+            <div class="field-label">Which skills would you like to improve?</div>
+            <p class="hint" style="margin:5px 0 10px">Select tags or add your own learning goals.</p>
+            <div class="skill-options" id="improveSkills"></div>
+            <div class="field" style="margin-top:12px"><label for="customImprove">Add a skill you want to improve</label>
+              <div class="inline-entry"><input id="customImprove" type="text" placeholder="e.g. Public speaking" /><button class="btn btn-secondary" type="button" onclick="addCustomSkill('improve')">Add skill</button></div>
+            </div>
+            <div class="chip-list" id="customImproveList" style="margin-top:9px"></div>
+          </div>
+          <div class="skill-group">
+            <div class="field-label" style="margin-bottom:9px">Do you have any work experience?</div>
+            <div class="radio-row">
+              <label class="radio-choice"><input type="radio" name="experience" value="Yes" /> Yes</label>
+              <label class="radio-choice"><input type="radio" name="experience" value="No, I'm a fresher" checked /> No, I'm a fresher</label>
+            </div>
+            <div class="field" style="margin-top:12px"><label for="experienceDetails">Tell us about your experience <span class="hint">(Optional)</span></label><textarea id="experienceDetails" placeholder="Company, internship, role or experience…"></textarea></div>
+          </div>
+        </div>
+        <div id="profileNotice" class="notice error" role="alert">Please complete the required education fields.</div>
+        <div class="button-row">
+          <button class="btn btn-secondary" type="button" onclick="goTo('account')">← Back</button>
+          <button class="btn btn-primary" type="submit">Save Profile & Continue →</button>
+        </div>
+      </form>
+      <div class="footer-tagline">Your Skills. Your Future. Your Connection.</div>
+    </div>
+  </section>
+
+  <!-- PAGE 6: CAREER MATCHES -->
+  <section class="screen" id="screen-careers" aria-label="Discover career matches">
+    <div class="screen-inner">
+      <header class="topbar">
+        <a class="brand" href="#" onclick="goTo('welcome');return false;"><span class="brand-name">EduLink</span><span class="brand-tagline">Where Learning Meets Opportunity.</span></a>
+        <span class="step-pill">Step 4 of 5</span>
+      </header>
+      <div class="progress"><span style="width:80%"></span></div>
+      <div class="page-heading">
+        <p class="eyebrow">YOUR NEXT POSSIBILITY</p>
+        <h1>Discover Your Career Matches</h1>
+        <p class="intro">Explore career paths that connect with your interests, education and skills.</p>
+      </div>
+      <div class="based-on">
+        <div class="panel">
+          <h3 style="margin-bottom:8px">Your Career Suggestions</h3>
+          <p class="muted" style="font-size:12px;line-height:1.6;margin:0 0 12px">Based on your selected interests and profile information.</p>
+          <div class="field-label" style="margin-bottom:9px">Your Selected Interests</div>
+          <div class="chip-list" id="careerInterestChips" style="justify-content:center"></div>
+          <p class="muted" style="font-size:11px;line-height:1.6;margin:12px 0 0">We've suggested careers that connect with your interests, education and skills.</p>
+        </div>
+      </div>
+      <h2 class="center" style="font-size:23px;margin-bottom:16px">Recommended Careers</h2>
+      <div class="career-list" id="careerList"></div>
+      <p class="disclaimer">Career suggestions are guidance to help you explore possibilities; they are not a guarantee of employment.</p>
+      <div class="button-row" style="width:min(100%,680px);margin:22px auto 0">
+        <button class="btn btn-secondary" type="button" onclick="goTo('profile')">← Back</button>
+        <button class="btn btn-primary" type="button" onclick="goTo('jobs')">Explore Job Opportunities →</button>
+      </div>
+      <div class="footer-tagline">Where Learning Meets Opportunity.</div>
+    </div>
+  </section>
+
+  <!-- PAGE 7: JOB RECOMMENDATIONS -->
+  <section class="screen" id="screen-jobs" aria-label="Explore job opportunities">
+    <div class="screen-inner">
+      <header class="topbar">
+        <a class="brand" href="#" onclick="goTo('welcome');return false;"><span class="brand-name">EduLink</span><span class="brand-tagline">Where Learning Meets Opportunity.</span></a>
+        <span class="step-pill">Step 5 of 5</span>
+      </header>
+      <div class="progress"><span style="width:100%"></span></div>
+      <div class="page-heading">
+        <p class="eyebrow">TAKE THE NEXT STEP</p>
+        <h1>Explore Job Opportunities</h1>
+        <p class="intro">Discover job roles and internships connected to your career interests and profile.</p>
+      </div>
+      <div class="panel center" style="width:min(100%,680px);margin:0 auto 23px;padding:19px">
+        <h3 style="margin-bottom:10px">Your Career Interests</h3>
+        <div class="chip-list" id="jobCareerChips" style="justify-content:center"></div>
+        <p class="hint" style="margin:11px 0 0">EduLink suggests opportunities based on the interests, education and skills you shared.</p>
+      </div>
+      <h2 class="center" style="font-size:23px;margin-bottom:16px">Recommended Jobs</h2>
+      <div class="job-list" id="jobList"></div>
+      <p class="disclaimer">These are sample opportunities for this student project. Salary figures are illustrative estimates, not guaranteed offers or verified live vacancies. Actual pay and availability vary by employer, location and experience.</p>
+      <div class="button-row" style="width:min(100%,680px);margin:22px auto 0">
+        <button class="btn btn-secondary" type="button" onclick="goTo('careers')">← Back to Career Matches</button>
+        <button class="btn btn-primary" type="button" onclick="goTo('thankyou')">Finish Journey →</button>
+      </div>
+      <div class="footer-tagline">Where Learning Meets Opportunity.</div>
+    </div>
+  </section>
+
+  <!-- FINAL THANK YOU -->
+  <section class="screen thankyou" id="screen-thankyou" aria-label="Thank you for being a part of EduLink">
+    <div class="thankyou-card">
+      <svg class="thankyou-logo" viewBox="0 0 120 120" role="img" aria-label="EduLink open book and pathway logo">
+        <path d="M12 34 Q34 25 58 43 Q82 25 108 34 L108 84 Q82 76 58 94 Q34 76 12 84 Z" fill="#FFFDF9" stroke="#174C3B" stroke-width="5"/><path d="M58 44 L58 94" stroke="#174C3B" stroke-width="4"/><path d="M58 43 C65 31 75 28 84 18" fill="none" stroke="#702D3B" stroke-width="5" stroke-linecap="round"/><path d="M76 19 L85 17 L83 27" fill="none" stroke="#702D3B" stroke-width="5" stroke-linecap="round"/>
+      </svg>
+      <h2 class="thankyou-wordmark">EduLink</h2>
+      <p class="thankyou-tagline">Where Learning Meets Opportunity.</p>
+      <div class="thankyou-message">
+        <h1>THANK YOU!</h1>
+        <p>for being a part of EduLink!</p>
+      </div>
+      <p class="thankyou-note">We wish you the very best on your journey ahead.</p>
+      <button class="btn btn-primary" type="button" onclick="restartJourney()">Back to Home</button>
+    </div>
+  </section>
+</div>
+
+<!-- Reusable popup -->
+<div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle" onclick="backdropClose(event)">
+  <div class="modal">
+    <div class="modal-head"><h2 id="modalTitle">Details</h2><button class="modal-close" type="button" aria-label="Close popup" onclick="closeModal()">×</button></div>
+    <div id="modalContent"></div>
+    <div class="modal-actions"><button class="btn btn-primary btn-small" type="button" onclick="closeModal()">Close</button></div>
+  </div>
+</div>
+
+<script>
+  const interests = [
+    { id:'technology', name:'Technology & IT', icon:'⌘', short:'Explore programming, websites, software and digital technologies.', detail:'Technology & IT focuses on using computers and digital tools to solve problems and make work easier. It includes creating websites, developing software, programming and understanding how technology works in everyday life.' },
+    { id:'business', name:'Business & Management', icon:'▤', short:'Understand businesses, leadership and how organisations grow.', detail:'Business & Management is about understanding how businesses are started, managed and developed. It involves planning, organising, leading teams, making decisions and managing activities within an organisation.' },
+    { id:'marketing', name:'Marketing & Sales', icon:'↗', short:'Discover branding, advertising and customer behaviour.', detail:'Marketing & Sales focuses on promoting products and services and connecting businesses with customers. It includes advertising, branding, social media marketing, understanding customer needs and developing sales strategies.' },
+    { id:'finance', name:'Finance & Accounting', icon:'₹', short:'Learn about money, budgeting and financial decisions.', detail:'Finance & Accounting is the field of managing, recording and understanding money. It involves budgeting, financial planning, banking, investments and analysing financial information to support better decisions.' },
+    { id:'design', name:'Design & Creativity', icon:'✧', short:'Turn creative ideas into meaningful visual experiences.', detail:'Design & Creativity is about turning ideas into attractive and meaningful visual designs. It includes graphic design, colour combinations, layouts, creative thinking and visual communication.' },
+    { id:'data', name:'Data & Analytics', icon:'▥', short:'Find patterns and make sense of information.', detail:'Data & Analytics is the process of collecting, organising and studying information to understand what it tells us. It helps identify patterns, find useful insights and make better decisions using data.' }
+  ];
+
+  const skillChoices = ['Communication','Teamwork','Problem-solving','Leadership','Creativity','MS Excel','PowerPoint','Programming','Web Development','Digital Marketing','Data Analysis','Graphic Design','Accounting','Social Media','Presentation'];
+  const selectedInterests = new Set();
+  const existingSkills = new Set();
+  const improveSkills = new Set();
+  const customExisting = new Set();
+  const customImprove = new Set();
+  let accountMode = 'register';
+  let currentProfile = {};
+  let currentCareers = [];
+  let currentJobs = [];
+
+  const careers = [
+    { id:'webdev', title:'Web Developer', category:'technology', icon:'⌘', description:'Create and maintain websites using coding and web technologies.', what:'Build and maintain websites, create web pages and improve website functionality.', skills:'HTML, CSS, JavaScript and problem-solving skills.', keywords:['Programming','Web Development','Problem-solving','Creativity'], qualification:'BCA, B.Sc. IT, Computer Science or relevant skills and training.', growth:'Junior Web Developer → Web Developer → Senior Developer' },
+    { id:'softwaretester', title:'Software Tester', category:'technology', icon:'✓', description:'Check websites and software to find issues and improve quality.', what:'Test websites and applications, report issues and check that features work correctly.', skills:'Attention to detail, logical thinking and basic software testing knowledge.', keywords:['Problem-solving','Programming','Communication'], qualification:'A computer-related degree or relevant software testing training.', growth:'QA Trainee → Software Tester → QA Analyst' },
+    { id:'itassistant', title:'IT Support Assistant', category:'technology', icon:'⌘', description:'Help people solve everyday computer and technology problems.', what:'Help users with computer, software, account and basic network problems.', skills:'Communication, troubleshooting and basic computer knowledge.', keywords:['Communication','Problem-solving','Teamwork'], qualification:'A computer-related course or practical IT support training.', growth:'IT Support Assistant → IT Support Specialist → IT Administrator' },
+    { id:'management', title:'Management Trainee', category:'business', icon:'▤', description:'Learn how different business teams and daily operations work.', what:'Support teams with planning, coordination, reporting and routine business tasks.', skills:'Communication, teamwork, organisation and problem-solving.', keywords:['Communication','Teamwork','Leadership','MS Excel'], qualification:'A relevant undergraduate degree; business studies can be helpful.', growth:'Management Trainee → Team Executive → Team Manager' },
+    { id:'hrassistant', title:'HR Assistant', category:'business', icon:'♧', description:'Support recruitment, employee records and people-related activities.', what:'Assist with interview coordination, employee records and HR administration.', skills:'Communication, organisation, teamwork and confidentiality.', keywords:['Communication','Teamwork','MS Excel','Leadership'], qualification:'A relevant undergraduate degree; HR coursework is useful.', growth:'HR Assistant → HR Executive → HR Manager' },
+    { id:'digitalmarketing', title:'Digital Marketing Executive', category:'marketing', icon:'↗', description:'Promote brands and products through digital platforms.', what:'Plan digital campaigns, manage social media content and review campaign results.', skills:'Social media marketing, creativity, communication and basic analytics.', keywords:['Digital Marketing','Social Media','Creativity','Communication'], qualification:'A relevant undergraduate course or digital marketing training.', growth:'Marketing Intern → Digital Marketing Executive → Marketing Specialist' },
+    { id:'sales', title:'Sales Executive', category:'marketing', icon:'◈', description:'Build customer relationships and help businesses reach sales goals.', what:'Connect with customers, explain products or services and support sales targets.', skills:'Communication, confidence, product knowledge and relationship building.', keywords:['Communication','Teamwork','Leadership'], qualification:'A relevant undergraduate degree; product or sales training can help.', growth:'Sales Trainee → Sales Executive → Sales Manager' },
+    { id:'accounts', title:'Accounts Assistant', category:'finance', icon:'₹', description:'Support financial records, invoices and everyday accounting tasks.', what:'Maintain basic financial records, process invoices and assist with account entries.', skills:'MS Excel, attention to detail and basic accounting knowledge.', keywords:['Accounting','MS Excel','Problem-solving'], qualification:'B.Com or another relevant commerce or finance qualification.', growth:'Accounts Assistant → Accountant → Senior Accountant' },
+    { id:'financeanalyst', title:'Finance Analyst Trainee', category:'finance', icon:'₹', description:'Help review financial information and prepare simple reports.', what:'Organise financial data, prepare reports and support budgeting or analysis.', skills:'Excel, numerical ability, analytical thinking and attention to detail.', keywords:['MS Excel','Data Analysis','Accounting','Problem-solving'], qualification:'A relevant finance, accounting, economics or business degree.', growth:'Finance Trainee → Financial Analyst → Senior Analyst' },
+    { id:'graphicdesigner', title:'Graphic Designer', category:'design', icon:'✧', description:'Create visual designs for brands, campaigns and digital content.', what:'Design graphics, layouts and visual content for print or digital platforms.', skills:'Creativity, visual communication and design software basics.', keywords:['Graphic Design','Creativity','Presentation'], qualification:'A design course or a portfolio demonstrating relevant skills.', growth:'Design Intern → Graphic Designer → Senior Designer' },
+    { id:'uiux', title:'UI/UX Design Intern', category:'design', icon:'✧', description:'Help make websites and apps clear and easy for people to use.', what:'Create simple screen layouts, user flows and prototypes for digital products.', skills:'Creativity, empathy, layout skills and design tool basics.', keywords:['Graphic Design','Creativity','Problem-solving'], qualification:'A design, technology or related course; a small portfolio is helpful.', growth:'Design Intern → UI/UX Designer → Product Designer' },
+    { id:'dataanalyst', title:'Data Analyst', category:'data', icon:'▥', description:'Analyse information to identify patterns and support decisions.', what:'Collect, organise and analyse data to help businesses make informed decisions.', skills:'Excel, analytical thinking, basic statistics and data visualisation.', keywords:['Data Analysis','MS Excel','Problem-solving'], qualification:'A relevant degree and practical data analysis skills.', growth:'Data Analyst Trainee → Data Analyst → Senior Analyst' },
+    { id:'mis', title:'MIS Executive', category:'data', icon:'▥', description:'Prepare reports and organise business information using spreadsheets.', what:'Maintain data records and prepare regular business reports and dashboards.', skills:'MS Excel, accuracy, data organisation and communication.', keywords:['MS Excel','Data Analysis','Communication'], qualification:'A relevant undergraduate degree with strong spreadsheet skills.', growth:'MIS Assistant → MIS Executive → MIS Analyst' }
+  ];
+
+  const jobs = [
+    { id:'job-web', career:'webdev', title:'Junior Web Developer', category:'Technology & IT', type:'Entry-Level · Fresher Friendly', salary:'₹18,000–₹30,000/month', salaryNote:'Illustrative monthly estimate', tags:['HTML','CSS','JavaScript'], qualification:'BCA, B.Sc. IT, Computer Science or relevant skills and training.', experience:'Fresher / Entry-Level', location:'Location depends on the employer', company:'Sample employer (demonstration listing)', description:'Assist with building, updating and maintaining website pages. Work with a team to improve website layout and functionality.', application:'A live employer application link is not connected in this project demo.' },
+    { id:'job-test', career:'softwaretester', title:'Software Testing Trainee', category:'Technology & IT', type:'Trainee · Freshers Welcome', salary:'₹15,000–₹25,000/month', salaryNote:'Illustrative monthly estimate', tags:['Testing Basics','Attention to Detail','Communication'], qualification:'A computer-related course or relevant testing training.', experience:'Fresher / Trainee', location:'Location depends on the employer', company:'Sample employer (demonstration listing)', description:'Support software testing activities, follow test steps and report issues clearly to the development team.', application:'A live employer application link is not connected in this project demo.' },
+    { id:'job-marketing', career:'digitalmarketing', title:'Digital Marketing Intern', category:'Marketing & Sales', type:'Internship · Freshers Welcome', salary:'₹5,000–₹12,000/month', salaryNote:'Illustrative monthly stipend', tags:['Social Media','Content','Communication'], qualification:'Any relevant undergraduate course; basic digital marketing knowledge is helpful.', experience:'Fresher / Internship', location:'Location depends on the employer', company:'Sample employer (demonstration listing)', description:'Assist with social media content, basic campaign planning and tracking engagement across digital platforms.', application:'A live employer application link is not connected in this project demo.' },
+    { id:'job-sales', career:'sales', title:'Sales Trainee', category:'Marketing & Sales', type:'Entry-Level · Training Provided', salary:'₹12,000–₹22,000/month', salaryNote:'Illustrative monthly estimate', tags:['Communication','Customer Service','Teamwork'], qualification:'Any relevant undergraduate degree; product training may be provided.', experience:'Fresher / Entry-Level', location:'Location depends on the employer', company:'Sample employer (demonstration listing)', description:'Learn about products or services, assist customers and support the sales team with daily activities.', application:'A live employer application link is not connected in this project demo.' },
+    { id:'job-accounts', career:'accounts', title:'Accounts Assistant', category:'Finance & Accounting', type:'Entry-Level · Junior Role', salary:'₹15,000–₹25,000/month', salaryNote:'Illustrative monthly estimate', tags:['MS Excel','Basic Accounting','Accuracy'], qualification:'B.Com or another relevant commerce or finance qualification.', experience:'Fresher / Junior', location:'Location depends on the employer', company:'Sample employer (demonstration listing)', description:'Assist with invoice records, data entry, basic accounting entries and organising financial documents.', application:'A live employer application link is not connected in this project demo.' },
+    { id:'job-graphic', career:'graphicdesigner', title:'Junior Graphic Design Intern', category:'Design & Creativity', type:'Internship · Portfolio Helpful', salary:'₹6,000–₹14,000/month', salaryNote:'Illustrative monthly stipend', tags:['Graphic Design','Creativity','Layouts'], qualification:'A design course or a portfolio showing relevant creative work.', experience:'Fresher / Internship', location:'Location depends on the employer', company:'Sample employer (demonstration listing)', description:'Support the creation of social media creatives, simple layouts and visual materials for campaigns.', application:'A live employer application link is not connected in this project demo.' },
+    { id:'job-data', career:'dataanalyst', title:'Data Analyst Trainee', category:'Data & Analytics', type:'Trainee · Entry-Level', salary:'₹18,000–₹28,000/month', salaryNote:'Illustrative monthly estimate', tags:['MS Excel','Data Analysis','Problem-solving'], qualification:'A relevant undergraduate degree and basic spreadsheet or data skills.', experience:'Fresher / Trainee', location:'Location depends on the employer', company:'Sample employer (demonstration listing)', description:'Help organise datasets, prepare spreadsheets and support simple reports and data summaries.', application:'A live employer application link is not connected in this project demo.' },
+    { id:'job-hr', career:'hrassistant', title:'HR Assistant Intern', category:'Business & Management', type:'Internship · Freshers Welcome', salary:'₹5,000–₹12,000/month', salaryNote:'Illustrative monthly stipend', tags:['Communication','Organisation','MS Excel'], qualification:'A relevant undergraduate course; interest in human resources is useful.', experience:'Fresher / Internship', location:'Location depends on the employer', company:'Sample employer (demonstration listing)', description:'Assist with interview scheduling, maintaining employee information and routine HR coordination.', application:'A live employer application link is not connected in this project demo.' },
+    { id:'job-management', career:'management', title:'Management Trainee', category:'Business & Management', type:'Entry-Level · Training Role', salary:'₹15,000–₹25,000/month', salaryNote:'Illustrative monthly estimate', tags:['Communication','Teamwork','MS Excel'], qualification:'A relevant undergraduate degree; business studies can be helpful.', experience:'Fresher / Trainee', location:'Location depends on the employer', company:'Sample employer (demonstration listing)', description:'Support planning, coordination and reporting while learning how different business functions operate.', application:'A live employer application link is not connected in this project demo.' },
+    { id:'job-finance', career:'financeanalyst', title:'Finance Analyst Trainee', category:'Finance & Accounting', type:'Trainee · Entry-Level', salary:'₹18,000–₹28,000/month', salaryNote:'Illustrative monthly estimate', tags:['MS Excel','Analysis','Accuracy'], qualification:'A relevant finance, accounting, economics or business degree.', experience:'Fresher / Trainee', location:'Location depends on the employer', company:'Sample employer (demonstration listing)', description:'Support financial reporting, organise figures and help the team review basic financial information.', application:'A live employer application link is not connected in this project demo.' },
+    { id:'job-uiux', career:'uiux', title:'UI/UX Design Intern', category:'Design & Creativity', type:'Internship · Portfolio Helpful', salary:'₹7,000–₹15,000/month', salaryNote:'Illustrative monthly stipend', tags:['UI Design','Creativity','Problem-solving'], qualification:'A design, technology or related course; a small portfolio is helpful.', experience:'Fresher / Internship', location:'Location depends on the employer', company:'Sample employer (demonstration listing)', description:'Help prepare screen layouts, simple prototypes and user-friendly page designs.', application:'A live employer application link is not connected in this project demo.' },
+    { id:'job-mis', career:'mis', title:'MIS Executive Trainee', category:'Data & Analytics', type:'Entry-Level · Junior Role', salary:'₹14,000–₹23,000/month', salaryNote:'Illustrative monthly estimate', tags:['MS Excel','Reporting','Data Entry'], qualification:'A relevant undergraduate degree and good spreadsheet skills.', experience:'Fresher / Junior', location:'Location depends on the employer', company:'Sample employer (demonstration listing)', description:'Maintain spreadsheets, organise business data and prepare routine reports for different teams.', application:'A live employer application link is not connected in this project demo.' }
+  ];
+
+  function goTo(name) {
+    const screen = document.getElementById('screen-' + name);
+    if (!screen) return;
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    screen.classList.add('active');
+    closeModal();
+    if (name === 'careers') renderCareers();
+    if (name === 'jobs') renderJobs();
+    window.scrollTo(0, 0);
+  }
+
+  function renderInterests() {
+    const grid = document.getElementById('interestGrid');
+    grid.innerHTML = interests.map(item => `
+      <article class="interest-card ${selectedInterests.has(item.id) ? 'selected' : ''}" data-interest="${item.id}">
+        <div class="interest-top"><div class="interest-icon">${item.icon}</div><span class="checkmark">${selectedInterests.has(item.id) ? '✓' : ''}</span></div>
+        <h3>${item.name}</h3><p>${item.short}</p>
+        <div class="interest-actions"><button class="view-link" type="button" onclick="showInterestDetails('${item.id}')">View Details</button><button class="btn btn-small ${selectedInterests.has(item.id) ? 'btn-light' : 'btn-secondary'}" type="button" onclick="toggleInterest('${item.id}')">${selectedInterests.has(item.id) ? 'Selected' : 'Select'}</button></div>
+      </article>`).join('');
+    const summary = document.getElementById('selectedInterests');
+    if (!selectedInterests.size) summary.innerHTML = '<span class="empty-note">Your selected fields will appear here.</span>';
+    else summary.innerHTML = [...selectedInterests].map(id => {
+      const item = interests.find(x => x.id === id);
+      return `<span class="chip">${item.name}<button type="button" aria-label="Remove ${item.name}" onclick="toggleInterest('${id}')">×</button></span>`;
+    }).join('');
+  }
+  function toggleInterest(id) {
+    selectedInterests.has(id) ? selectedInterests.delete(id) : selectedInterests.add(id);
+    document.getElementById('interestNotice').classList.remove('show');
+    renderInterests();
+  }
+  function showInterestDetails(id) {
+    const item = interests.find(x => x.id === id);
+    openModal(item.name, `<p class="modal-copy">${item.detail}</p>`);
+  }
+  function continueFromInterests() {
+    if (!selectedInterests.size) { document.getElementById('interestNotice').classList.add('show'); return; }
+    goTo('account');
+  }
+
+  function setAccountMode(mode) {
+    accountMode = mode;
+    const register = mode === 'register';
+    document.getElementById('registerFields').hidden = !register;
+    document.getElementById('loginFields').hidden = register;
+    document.getElementById('accountHeading').textContent = register ? 'Create Your Account' : 'Welcome Back';
+    document.getElementById('accountIntro').textContent = register ? 'Create your account to continue building your student profile.' : 'Log in to continue your EduLink journey.';
+    document.getElementById('accountSubmit').textContent = register ? 'Create Account' : 'Log In';
+    document.getElementById('formSwitch').innerHTML = register ? `Already have an account? <button class="text-button" type="button" onclick="setAccountMode('login')">Log in</button>` : `Don't have an account? <button class="text-button" type="button" onclick="setAccountMode('register')">Create an account</button>`;
+    document.getElementById('accountProgress').style.width = '40%';
+    document.getElementById('accountNotice').className = 'notice';
+  }
+  function openLogin() { goTo('account'); setAccountMode('login'); }
+
+  function forgotPassword() {
+    const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+    if (!email) return showAccountNotice('Enter your registered email address first.');
+    const saved = JSON.parse(localStorage.getItem('edulinkAccount') || 'null');
+    if (!saved || saved.email !== email) return showAccountNotice('No demo account was found for this email in this browser.');
+    openModal('Reset Demo Password', `
+      <p class="modal-copy">Set a new password for your local EduLink demo account.</p>
+      <div class="field" style="margin-top:14px"><label for="resetPassword">New Password</label><input id="resetPassword" type="password" placeholder="Enter a new password" autocomplete="new-password"></div>
+      <div class="field" style="margin-top:12px"><label for="resetConfirmPassword">Confirm New Password</label><input id="resetConfirmPassword" type="password" placeholder="Confirm your new password" autocomplete="new-password"></div>
+      <div id="resetNotice" class="notice" role="alert"></div>
+      <div class="modal-actions"><button class="btn btn-primary btn-small" type="button" onclick="resetDemoPassword('${encodeURIComponent(email)}')">Save New Password</button></div>
+    `);
+  }
+
+  async function resetDemoPassword(encodedEmail) {
+    const password = document.getElementById('resetPassword').value;
+    const confirm = document.getElementById('resetConfirmPassword').value;
+    const notice = document.getElementById('resetNotice');
+    const showError = message => { notice.textContent = message; notice.className = 'notice show error'; };
+    if (!password || !confirm) return showError('Please fill in both password fields.');
+    if (password.length < 6) return showError('Please use at least 6 characters.');
+    if (password !== confirm) return showError('The passwords do not match.');
+    try {
+      const email = decodeURIComponent(encodedEmail);
+      const saved = JSON.parse(localStorage.getItem('edulinkAccount') || 'null');
+      if (!saved || saved.email !== email) return showError('The demo account could not be found.');
+      saved.passwordHash = await hashPassword(password);
+      localStorage.setItem('edulinkAccount', JSON.stringify(saved));
+      closeModal();
+      showAccountNotice('Your demo password has been updated. You can now log in.', 'success');
+    } catch (error) {
+      showError(error.message || 'Unable to update the demo password.');
+    }
+  }
+
+  async function hashPassword(value) {
+    if (window.crypto && crypto.subtle) {
+      const data = new TextEncoder().encode(value);
+      const digest = await crypto.subtle.digest('SHA-256', data);
+      return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2,'0')).join('');
+    }
+    throw new Error('Secure password hashing is not available in this browser. Open the project using VS Code Live Server or another localhost server.');
+  }
+  function showAccountNotice(message, type='error') {
+    const box = document.getElementById('accountNotice');
+    box.textContent = message; box.className = 'notice show ' + type;
+  }
+  document.getElementById('accountForm').addEventListener('submit', async event => {
+    event.preventDefault();
+    try {
+      if (accountMode === 'register') {
+        const name = document.getElementById('fullName').value.trim();
+        const email = document.getElementById('email').value.trim().toLowerCase();
+        const mobile = document.getElementById('mobile').value.trim();
+        const password = document.getElementById('password').value;
+        const confirm = document.getElementById('confirmPassword').value;
+        if (!name || !email || !mobile || !password || !confirm) return showAccountNotice('Please fill in all five fields.');
+        if (!/^\S+@\S+\.\S+$/.test(email)) return showAccountNotice('Please enter a valid email address.');
+        if (!/^\d{10}$/.test(mobile.replace(/\D/g,''))) return showAccountNotice('Please enter a valid 10-digit mobile number.');
+        if (password.length < 6) return showAccountNotice('Please use a password with at least 6 characters for this demo.');
+        if (password !== confirm) return showAccountNotice('Your passwords do not match.');
+        const hash = await hashPassword(password);
+        const account = { name, email, mobile, passwordHash: hash };
+        localStorage.setItem('edulinkAccount', JSON.stringify(account));
+        currentProfile.name = name; currentProfile.email = email;
+        showAccountNotice('Account created successfully. Let’s build your profile!', 'success');
+        setTimeout(() => goTo('profile'), 450);
+      } else {
+        const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+        const password = document.getElementById('loginPassword').value;
+        if (!email || !password) return showAccountNotice('Please enter your email address and password.');
+        const saved = JSON.parse(localStorage.getItem('edulinkAccount') || 'null');
+        if (!saved || saved.email !== email) return showAccountNotice('No matching demo account was found in this browser. Create an account first.');
+        const hash = await hashPassword(password);
+        if (hash !== saved.passwordHash) return showAccountNotice('The password is not correct. Please try again.');
+        currentProfile.name = saved.name; currentProfile.email = saved.email;
+        showAccountNotice('You are logged in. Welcome back!', 'success');
+        setTimeout(() => goTo('profile'), 450);
+      }
+    } catch (error) {
+      showAccountNotice(error.message || 'Something went wrong. Please try again.');
+    }
+  });
+
+  function renderSkillOptions() {
+    document.getElementById('existingSkills').innerHTML = skillChoices.map(s => `<button type="button" class="skill-option ${existingSkills.has(s) ? 'active' : ''}" aria-pressed="${existingSkills.has(s)}" onclick="toggleSkill('existing','${s}')">${s}</button>`).join('');
+    document.getElementById('improveSkills').innerHTML = skillChoices.map(s => `<button type="button" class="skill-option ${improveSkills.has(s) ? 'active' : ''}" aria-pressed="${improveSkills.has(s)}" onclick="toggleSkill('improve','${s}')">${s}</button>`).join('');
+    renderCustomSkills();
+  }
+  function toggleSkill(group, skill) {
+    const set = group === 'existing' ? existingSkills : improveSkills;
+    set.has(skill) ? set.delete(skill) : set.add(skill);
+    renderSkillOptions();
+  }
+  function addCustomSkill(group) {
+    const input = document.getElementById(group === 'existing' ? 'customSkills' : 'customImprove');
+    const value = input.value.trim();
+    if (!value) return;
+    const set = group === 'existing' ? customExisting : customImprove;
+    set.add(value); input.value = ''; renderCustomSkills();
+  }
+  function removeCustomSkill(group, value) {
+    const set = group === 'existing' ? customExisting : customImprove;
+    set.delete(value); renderCustomSkills();
+  }
+  function renderCustomSkills() {
+    document.getElementById('customExistingList').innerHTML = [...customExisting].map(s => `<span class="chip">${escapeHTML(s)}<button type="button" aria-label="Remove ${escapeHTML(s)}" onclick="removeCustomSkill('existing',decodeURIComponent('${encodeURIComponent(s)}'))">×</button></span>`).join('');
+    document.getElementById('customImproveList').innerHTML = [...customImprove].map(s => `<span class="chip">${escapeHTML(s)}<button type="button" aria-label="Remove ${escapeHTML(s)}" onclick="removeCustomSkill('improve',decodeURIComponent('${encodeURIComponent(s)}'))">×</button></span>`).join('');
+  }
+  function escapeHTML(value) { return String(value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch])); }
+  document.getElementById('customSkills').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addCustomSkill('existing'); } });
+  document.getElementById('customImprove').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addCustomSkill('improve'); } });
+
+  document.getElementById('profileForm').addEventListener('submit', event => {
+    event.preventDefault();
+    const educationLevel = document.getElementById('educationLevel').value.trim();
+    const course = document.getElementById('course').value.trim();
+    const college = document.getElementById('college').value.trim();
+    const gradYear = document.getElementById('gradYear').value.trim();
+    const notice = document.getElementById('profileNotice');
+    if (!educationLevel || !course || !college || !gradYear) { notice.classList.add('show'); return; }
+    if (!/^\d{4}$/.test(gradYear)) { notice.textContent = 'Please enter a four-digit graduation year.'; notice.classList.add('show'); return; }
+    notice.classList.remove('show');
+    const expChoice = document.querySelector('input[name="experience"]:checked');
+    currentProfile = {
+      ...currentProfile, educationLevel, course, college, gradYear,
+      existingSkills: [...existingSkills, ...customExisting],
+      improveSkills: [...improveSkills, ...customImprove],
+      experience: expChoice ? expChoice.value : 'No, I\'m a fresher',
+      experienceDetails: document.getElementById('experienceDetails').value.trim()
+    };
+    goTo('careers');
+  });
+
+  function careerScore(career) {
+    let score = selectedInterests.has(career.category) ? 5 : 0;
+    const allSkills = [...(currentProfile.existingSkills || [])].map(s => s.toLowerCase());
+    career.keywords.forEach(k => { if (allSkills.includes(k.toLowerCase())) score += 2; });
+    const improve = (currentProfile.improveSkills || []).map(s => s.toLowerCase());
+    career.keywords.forEach(k => { if (improve.includes(k.toLowerCase())) score += 1; });
+    return score;
+  }
+  function careerReason(career) {
+    const interest = interests.find(i => i.id === career.category);
+    const matched = career.keywords.filter(k => (currentProfile.existingSkills || []).some(s => s.toLowerCase() === k.toLowerCase()));
+    if (matched.length) return `This connects with your interest in ${interest ? interest.name : 'this field'} and uses skills you selected, such as ${matched.slice(0,2).join(' and ')}.`;
+    return `This connects with your interest in ${interest ? interest.name : 'this field'} and can help you explore skills used in this career.`;
+  }
+  function renderCareers() {
+    const chips = document.getElementById('careerInterestChips');
+    chips.innerHTML = [...selectedInterests].map(id => { const i=interests.find(x=>x.id===id); return `<span class="chip">${i.name}</span>`; }).join('');
+    let pool = careers.filter(c => selectedInterests.has(c.category));
+    if (!pool.length) pool = careers.slice(0,3);
+    pool.sort((a,b) => careerScore(b)-careerScore(a));
+    // Give each selected interest a chance to appear before filling the remaining cards.
+    const chosen = [];
+    [...selectedInterests].forEach(category => {
+      const bestForCategory = pool.find(c => c.category === category && !chosen.some(x => x.id === c.id));
+      if (bestForCategory && chosen.length < 3) chosen.push(bestForCategory);
+    });
+    pool.forEach(c => { if (chosen.length < 3 && !chosen.some(x => x.id === c.id)) chosen.push(c); });
+    currentCareers = chosen.slice(0,3);
+    document.getElementById('careerList').innerHTML = currentCareers.map((c,index) => `
+      <article class="career-card">
+        <div class="career-icon">${c.icon}</div>
+        <h3>${c.title}</h3>
+        <span class="match-badge ${careerScore(c) < 7 ? 'good' : ''}">${careerScore(c) >= 7 ? 'Strong Match' : 'Explore Match'}</span>
+        <p class="career-description">${c.description}</p>
+        <div class="why-title">Why this career?</div>
+        <p class="why-text">${careerReason(c)}</p>
+        <button class="career-button" type="button" onclick="showCareerDetails('${c.id}')">View Career Details</button>
+      </article>`).join('');
+  }
+  function showCareerDetails(id) {
+    const c = careers.find(x => x.id === id); if (!c) return;
+    openModal(c.title, `<div class="modal-label">What do they do?</div><p class="modal-copy">${c.what}</p><div class="modal-label">What skills are needed?</div><p class="modal-copy">${c.skills}</p>`);
+  }
+
+  function renderJobs() {
+    document.getElementById('jobCareerChips').innerHTML = currentCareers.map(c => `<span class="chip">${c.title}</span>`).join('');
+    const allowed = new Set(currentCareers.map(c => c.id));
+    currentJobs = jobs.filter(j => allowed.has(j.career));
+    if (!currentJobs.length) currentJobs = jobs.slice(0,2);
+    currentJobs = currentJobs.slice(0,4);
+    document.getElementById('jobList').innerHTML = currentJobs.map(j => `
+      <article class="job-card">
+        <div class="job-icon">${j.career === 'digitalmarketing' || j.career === 'sales' ? '↗' : j.career === 'graphicdesigner' || j.career === 'uiux' ? '✧' : j.career === 'accounts' || j.career === 'financeanalyst' ? '₹' : j.career === 'dataanalyst' || j.career === 'mis' ? '▥' : '⌘'}</div>
+        <h3>${j.title}</h3>
+        <span class="match-badge">Recommended for You</span>
+        <p class="job-meta">${j.type} · ${j.category}</p>
+        <div class="salary-preview">${j.salary}</div>
+        <p class="salary-note">${j.salaryNote}</p>
+        <div class="job-tags">${j.tags.map(t => `<span class="job-tag">${t}</span>`).join('')}</div>
+        <p class="job-footer">${j.experience} · ${j.company}</p>
+        <button class="career-button" type="button" onclick="showJobDetails('${j.id}')">View Job Details</button>
+      </article>`).join('');
+  }
+  function showJobDetails(id) {
+    const j = jobs.find(x => x.id === id); if (!j) return;
+    openModal(j.title, `
+      <div class="modal-label">Job description</div><p class="modal-copy">${j.description}</p>
+      <div class="modal-label">Monthly salary / stipend</div><p class="modal-copy"><strong>${j.salary}</strong> — ${j.salaryNote}. This is an illustrative estimate for the project demo.</p>
+      <div class="modal-label">Qualification</div><p class="modal-copy">${j.qualification}</p>
+      <div class="modal-label">Required skills</div><p class="modal-copy">${j.tags.join(', ')}.</p>
+      <div class="modal-label">Experience</div><p class="modal-copy">${j.experience}.</p>
+      <div class="modal-label">Location</div><p class="modal-copy">${j.location}.</p>
+      <div class="modal-label">Company</div><p class="modal-copy">${j.company}.</p>
+      <div class="modal-label">Application</div><p class="modal-copy">${j.application}</p>`);
+  }
+
+  function openModal(title, content) {
+    document.getElementById('modalTitle').textContent = title;
+    document.getElementById('modalContent').innerHTML = content;
+    document.getElementById('modalBackdrop').classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeModal() {
+    document.getElementById('modalBackdrop').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+  function backdropClose(event) { if (event.target.id === 'modalBackdrop') closeModal(); }
+  document.addEventListener('keydown', event => { if (event.key === 'Escape') closeModal(); });
+  function restartJourney() {
+    selectedInterests.clear(); existingSkills.clear(); improveSkills.clear(); customExisting.clear(); customImprove.clear();
+    currentProfile = {}; currentCareers = []; currentJobs = [];
+    document.getElementById('profileForm').reset();
+    document.getElementById('accountForm').reset();
+    renderInterests(); renderSkillOptions(); setAccountMode('register');
+    goTo('logo');
+  }
+
+  // Initial UI setup
+  renderInterests();
+  renderSkillOptions();
+</script>
+</body>
+</html>
