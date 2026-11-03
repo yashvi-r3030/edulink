@@ -6,3 +6,5 @@ EduLink is currently under development.
  Help students explore educational opportunities.
  Connect students with internships and placements.
 Support skill-based career exploration.
+## About EduLink
+EduLink helps students explore different career fields and find suitable learning and job opportunities.
