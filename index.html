@@ -1,0 +1,484 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#F5F0E6">
+
+  <title>EduLink — Where Learning Meets Opportunity</title>
+
+  <!-- CSS File -->
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <div class="app-shell">
+
+    <!-- PAGE 1: LOGO INTRO -->
+    <section class="screen splash active" id="screen-logo">
+      <div class="splash-content">
+
+        <svg class="logo-large" viewBox="0 0 120 120">
+          <path d="M12 34 Q34 25 58 43 Q82 25 108 34 L108 84 Q82 76 58 94 Q34 76 12 84 Z"
+                fill="#FFFDF9" stroke="#174C3B" stroke-width="4"/>
+          <path d="M58 44 L58 94" stroke="#174C3B" stroke-width="3"/>
+          <path d="M58 43 C65 31 75 28 84 18"
+                fill="none" stroke="#702D3B" stroke-width="4"/>
+          <path d="M76 19 L85 17 L83 27"
+                fill="none" stroke="#702D3B" stroke-width="4"/>
+        </svg>
+
+        <h1 class="splash-brand">EduLink</h1>
+        <p class="splash-tagline">Where Learning Meets Opportunity.</p>
+
+        <button class="btn btn-primary" onclick="goTo('welcome')">
+          Continue →
+        </button>
+
+      </div>
+    </section>
+
+    <!-- PAGE 2: WELCOME -->
+    <section class="screen splash" id="screen-welcome">
+      <div class="splash-content">
+
+        <div class="welcome-label">YOUR FUTURE STARTS HERE</div>
+
+        <h1 class="welcome-title">
+          Your Potential<br>Has No Limits.
+        </h1>
+
+        <p class="welcome-copy">
+          Discover your strengths, explore your interests,
+          and find opportunities that move you forward.
+        </p>
+
+        <button class="btn btn-primary" onclick="goTo('interests')">
+          Begin Your Journey →
+        </button>
+
+        <p class="login-line">
+          Already have an account?
+          <button class="text-button" onclick="openLogin()">Log in</button>
+        </p>
+
+      </div>
+    </section>
+
+    <!-- PAGE 3: INTERESTS -->
+    <section class="screen" id="screen-interests">
+      <div class="screen-inner">
+
+        <header class="topbar">
+          <a class="brand" href="#" onclick="goTo('welcome'); return false;">
+            <span class="brand-name">EduLink</span>
+          </a>
+          <span class="step-pill">Step 1 of 5</span>
+        </header>
+
+        <div class="progress">
+          <span style="width:20%"></span>
+        </div>
+
+        <div class="page-heading">
+          <p class="eyebrow">START WITH WHAT YOU LOVE</p>
+          <h1>Find Your Interests.<br>Explore Your Possibilities.</h1>
+          <p class="intro">
+            Choose one or more fields that interest you.
+            You can explore each field before selecting it.
+          </p>
+        </div>
+
+        <div class="interest-grid" id="interestGrid"></div>
+
+        <div class="selected-summary">
+          <div class="summary-title">Your selected interests</div>
+          <div class="chip-list" id="selectedInterests">
+            <span class="empty-note">Your selected fields will appear here.</span>
+          </div>
+        </div>
+
+        <div id="interestNotice" class="notice error">
+          Please select at least one interest to continue.
+        </div>
+
+        <div class="button-row">
+          <button class="btn btn-secondary" onclick="goTo('welcome')">← Back</button>
+          <button class="btn btn-primary" onclick="continueFromInterests()">Continue →</button>
+        </div>
+
+        <div class="footer-tagline">
+          Your Skills. Your Future. Your Connection.
+        </div>
+
+      </div>
+    </section>
+
+    <!-- PAGE 4: ACCOUNT -->
+    <section class="screen" id="screen-account">
+      <div class="screen-inner narrow">
+
+        <header class="topbar">
+          <span class="brand-name">EduLink</span>
+          <span class="step-pill">Step 2 of 5</span>
+        </header>
+
+        <div class="progress">
+          <span id="accountProgress" style="width:40%"></span>
+        </div>
+
+        <div class="page-heading">
+          <p class="eyebrow">A NEW STEP FORWARD</p>
+          <h1 id="accountHeading">Create Your Account</h1>
+          <p class="intro" id="accountIntro">
+            Create your account to continue building your student profile.
+          </p>
+        </div>
+
+        <form class="panel" id="accountForm" novalidate>
+
+          <div id="registerFields" class="field-grid">
+            <div class="field full">
+              <label for="fullName">Full Name</label>
+              <input id="fullName" type="text" placeholder="Enter your full name" required>
+            </div>
+
+            <div class="field">
+              <label for="email">Email Address</label>
+              <input id="email" type="email" placeholder="name@example.com" required>
+            </div>
+
+            <div class="field">
+              <label for="mobile">Mobile Number</label>
+              <input id="mobile" type="tel" placeholder="Enter mobile number" required>
+            </div>
+
+            <div class="field">
+              <label for="password">Password</label>
+              <input id="password" type="password" placeholder="Create a password" required>
+            </div>
+
+            <div class="field">
+              <label for="confirmPassword">Confirm Password</label>
+              <input id="confirmPassword" type="password" placeholder="Confirm your password" required>
+            </div>
+          </div>
+
+          <div id="loginFields" class="field-grid" hidden>
+            <div class="field full">
+              <label for="loginEmail">Email Address</label>
+              <input id="loginEmail" type="email" placeholder="Enter your registered email">
+            </div>
+
+            <div class="field full">
+              <label for="loginPassword">Password</label>
+              <input id="loginPassword" type="password" placeholder="Enter your password">
+            </div>
+
+            <div class="field full">
+              <button class="text-button" type="button" onclick="forgotPassword()">
+                Forgot Password?
+              </button>
+            </div>
+          </div>
+
+          <p class="hint">
+            Student project demo: account information is stored only in this browser.
+            Do not use a real or reused password.
+          </p>
+
+          <div id="accountNotice" class="notice"></div>
+
+          <div class="button-row">
+            <button class="btn btn-secondary" type="button" onclick="goTo('interests')">← Back</button>
+            <button class="btn btn-primary" type="submit" id="accountSubmit">Create Account</button>
+          </div>
+
+          <div class="form-switch" id="formSwitch">
+            Already have an account?
+            <button class="text-button" type="button" onclick="setAccountMode('login')">Log in</button>
+          </div>
+
+        </form>
+
+      </div>
+    </section>
+
+    <!-- PAGE 5: PROFILE -->
+    <section class="screen" id="screen-profile">
+      <div class="screen-inner narrow">
+
+        <header class="topbar">
+          <span class="brand-name">EduLink</span>
+          <span class="step-pill">Step 3 of 5</span>
+        </header>
+
+        <div class="progress">
+          <span style="width:60%"></span>
+        </div>
+
+        <div class="page-heading">
+          <p class="eyebrow">YOUR JOURNEY, YOUR WAY</p>
+          <h1>Let's Build Your Profile</h1>
+          <p class="intro">
+            Tell us about your education and skills so we can find opportunities that suit you.
+          </p>
+        </div>
+
+        <form id="profileForm" novalidate>
+
+          <div class="panel">
+            <h2 class="section-title">01 · Education Details</h2>
+
+            <div class="field-grid">
+              <div class="field">
+                <label for="educationLevel">Current Education Level</label>
+                <input id="educationLevel" type="text" placeholder="e.g. Undergraduate" required>
+              </div>
+
+              <div class="field">
+                <label for="course">Course / Degree</label>
+                <input id="course" type="text" placeholder="e.g. BCA, BBA, B.Com" required>
+              </div>
+
+              <div class="field full">
+                <label for="college">College / University</label>
+                <input id="college" type="text" placeholder="Enter your institution name" required>
+              </div>
+
+              <div class="field">
+                <label for="gradYear">Graduation Year</label>
+                <input id="gradYear" type="text" placeholder="e.g. 2027" required>
+              </div>
+            </div>
+
+            <h2 class="section-title">02 · Your Skills</h2>
+            <div id="skillOptions"></div>
+
+            <div class="field">
+              <label for="customSkill">Add another skill</label>
+              <input id="customSkill" type="text" placeholder="Enter a skill">
+              <button class="btn btn-secondary" type="button" onclick="addCustomSkill()">Add Skill</button>
+            </div>
+
+            <div id="customSkills"></div>
+          </div>
+
+          <div class="button-row">
+            <button class="btn btn-secondary" type="button" onclick="goTo('account')">← Back</button>
+            <button class="btn btn-primary" type="submit">Save Profile & Continue →</button>
+          </div>
+
+        </form>
+
+      </div>
+    </section>
+
+    <!-- DASHBOARD -->
+    <section class="screen dashboard-screen" id="screen-dashboard">
+      <div class="screen-inner">
+
+        <header class="topbar">
+          <span class="brand-name">EduLink</span>
+          <span class="step-pill">Your Career Guide</span>
+        </header>
+
+        <div class="page-heading">
+          <p class="eyebrow">YOUR NEXT STEP</p>
+          <h1>Your Career Journey Starts Here</h1>
+          <p class="intro">Stay focused and move towards your career goals.</p>
+        </div>
+
+        <div class="dashboard-layout">
+
+          <aside class="dashboard-side">
+            <h3>EduLink Menu</h3>
+            <button class="btn btn-primary" onclick="goTo('dashboard')">Dashboard</button>
+            <button class="btn btn-secondary" onclick="goTo('profile')">My Profile</button>
+            <button class="btn btn-secondary" onclick="goTo('careers')">Career Matches</button>
+            <button class="btn btn-secondary" onclick="goTo('jobs')">Explore Jobs</button>
+            <button class="btn btn-secondary" onclick="showSavedApplications()">Saved & Applications</button>
+            <button class="btn btn-secondary" onclick="goTo('thankyou')">Finish Journey</button>
+          </aside>
+
+          <div class="dashboard-main">
+
+            <div class="dash-stat-grid">
+              <div class="dash-stat">
+                <span>Career Matches</span>
+                <strong id="dashCareerCount">0</strong>
+                <button class="btn btn-small btn-secondary" onclick="goTo('careers')">View</button>
+              </div>
+
+              <div class="dash-stat">
+                <span>Saved Jobs</span>
+                <strong id="dashSavedCount">0</strong>
+                <button class="btn btn-small btn-secondary" onclick="showSavedApplications()">View</button>
+              </div>
+
+              <div class="dash-stat">
+                <span>Applications</span>
+                <strong id="dashAppliedCount">0</strong>
+                <button class="btn btn-small btn-secondary" onclick="showSavedApplications()">View</button>
+              </div>
+            </div>
+
+            <div class="dash-panel">
+              <h2>Profile Completion <span id="dashProfilePercent">0%</span></h2>
+              <div class="dash-progress"><span id="dashProfileBar"></span></div>
+              <p id="dashProfileMessage" class="hint">Complete your profile to get more relevant career suggestions.</p>
+              <button class="btn btn-secondary" onclick="goTo('profile')">Update Profile</button>
+            </div>
+
+            <div class="dash-panel">
+              <h2>Recommended Careers</h2>
+              <div id="dashCareerList"></div>
+              <button class="btn btn-secondary" onclick="goTo('careers')">View All Career Matches →</button>
+            </div>
+
+            <div class="dash-panel">
+              <h2>Latest Opportunities</h2>
+              <div id="dashJobList"></div>
+              <button class="btn btn-secondary" onclick="goTo('jobs')">Explore All Jobs →</button>
+            </div>
+
+            <div class="dash-panel" id="savedApplicationsPanel">
+              <h2>Saved Jobs & Applications</h2>
+              <div id="dashSavedList"></div>
+              <p class="hint">Save jobs from Explore Jobs and track your application status here.</p>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- PAGE 6: CAREER MATCHES -->
+    <section class="screen" id="screen-careers">
+      <div class="screen-inner">
+
+        <header class="topbar">
+          <span class="brand-name">EduLink</span>
+          <span class="step-pill">Step 4 of 5</span>
+        </header>
+
+        <div class="page-heading">
+          <p class="eyebrow">YOUR NEXT POSSIBILITY</p>
+          <h1>Discover Your Career Matches</h1>
+          <p class="intro">Explore career paths that connect with your interests, education and skills.</p>
+        </div>
+
+        <div class="based-on">
+          <div class="panel">
+            <h3>Your Career Suggestions</h3>
+            <p>Based on your selected interests and profile information.</p>
+            <div class="field-label">Your Selected Interests</div>
+            <div class="chip-list" id="careerInterestChips"></div>
+          </div>
+        </div>
+
+        <h2 class="center">Recommended Careers</h2>
+        <div class="career-list" id="careerList"></div>
+
+        <p class="disclaimer">
+          Career suggestions are guidance to help you explore possibilities;
+          they are not a guarantee of employment.
+        </p>
+
+        <div class="button-row">
+          <button class="btn btn-secondary" onclick="goTo('profile')">← Back</button>
+          <button class="btn btn-primary" onclick="goTo('jobs')">Explore Job Opportunities →</button>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- PAGE 7: JOBS -->
+    <section class="screen" id="screen-jobs">
+      <div class="screen-inner">
+
+        <header class="topbar">
+          <span class="brand-name">EduLink</span>
+          <span class="step-pill">Step 5 of 5</span>
+        </header>
+
+        <div class="page-heading">
+          <p class="eyebrow">TAKE THE NEXT STEP</p>
+          <h1>Explore Job Opportunities</h1>
+          <p class="intro">Discover job roles and internships connected to your career interests and profile.</p>
+        </div>
+
+        <div class="panel center">
+          <h3>Your Career Interests</h3>
+          <div class="chip-list" id="jobCareerChips"></div>
+        </div>
+
+        <h2 class="center">Recommended Jobs</h2>
+        <div class="job-list" id="jobList"></div>
+
+        <p class="disclaimer">
+          These are sample opportunities for this student project.
+          Salary figures are illustrative estimates, not guaranteed offers or verified live vacancies.
+        </p>
+
+        <div class="button-row">
+          <button class="btn btn-secondary" onclick="goTo('careers')">← Back to Career Matches</button>
+          <button class="btn btn-primary" onclick="goTo('thankyou')">Finish Journey →</button>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- PAGE 8: THANK YOU -->
+    <section class="screen thankyou" id="screen-thankyou">
+      <div class="thankyou-card">
+
+        <svg class="thankyou-logo" viewBox="0 0 120 120">
+          <path d="M12 34 Q34 25 58 43 Q82 25 108 34 L108 84 Q82 76 58 94 Q34 76 12 84 Z"
+                fill="#FFFDF9" stroke="#174C3B" stroke-width="5"/>
+          <path d="M58 44 L58 94" stroke="#174C3B" stroke-width="4"/>
+          <path d="M58 43 C65 31 75 28 84 18"
+                fill="none" stroke="#702D3B" stroke-width="5"/>
+        </svg>
+
+        <h2 class="thankyou-wordmark">EduLink</h2>
+        <p class="thankyou-tagline">Where Learning Meets Opportunity.</p>
+
+        <div class="thankyou-message">
+          <h1>THANK YOU!</h1>
+          <p>for being a part of EduLink!</p>
+        </div>
+
+        <p class="thankyou-note">We wish you the very best on your journey ahead.</p>
+
+        <button class="btn btn-primary" onclick="restartJourney()">Back to Home</button>
+
+      </div>
+    </section>
+
+  </div>
+
+  <!-- POPUP -->
+  <div class="modal-backdrop" id="modalBackdrop" onclick="backdropClose(event)">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="modalTitle">Details</h2>
+        <button class="modal-close" onclick="closeModal()">×</button>
+      </div>
+
+      <div id="modalContent"></div>
+
+      <div class="modal-actions">
+        <button class="btn btn-primary btn-small" onclick="closeModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- JavaScript File -->
+  <script src="script.js"></script>
+
+</body>
+</html>
