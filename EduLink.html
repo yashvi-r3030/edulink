@@ -536,15 +536,18 @@
       return `<span class="chip">${item.name}<button type="button" aria-label="Remove ${item.name}" onclick="toggleInterest('${id}')">×</button></span>`;
     }).join('');
   }
+
   function toggleInterest(id) {
     selectedInterests.has(id) ? selectedInterests.delete(id) : selectedInterests.add(id);
     document.getElementById('interestNotice').classList.remove('show');
     renderInterests();
   }
+
   function showInterestDetails(id) {
     const item = interests.find(x => x.id === id);
     openModal(item.name, `<p class="modal-copy">${item.detail}</p>`);
   }
+
   function continueFromInterests() {
     if (!selectedInterests.size) { document.getElementById('interestNotice').classList.add('show'); return; }
     goTo('account');
@@ -597,6 +600,7 @@
     } catch (error) {
       showError(error.message || 'Unable to update the demo password.');
     }
+    
   }
 
   async function hashPassword(value) {
