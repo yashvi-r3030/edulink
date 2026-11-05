@@ -10,3 +10,5 @@ Support skill-based career exploration.
 EduLink helps students explore different career fields and find suitable learning and job opportunities.
 ## project overview
 edulink is a platform designed to connect accademic insitution and help students explore skills development,internship ,and placement opportunities.
+## project objectives
+bridge the gap between academic learning and industry requriements
