@@ -23,3 +23,6 @@ edulink focuses on improving communication between educational institution and i
 improves student employability
 connects academic knowlede with practical needs
 encourages skill based learning
+## future enhancements
+add careere development resources
+improve student industry interaction
