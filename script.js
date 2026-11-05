@@ -141,6 +141,7 @@ function goTo(page) {
 
     if (page === "interests") {
         renderInterests();
+
     }
 
     if (page === "profile") {
@@ -148,9 +149,11 @@ function goTo(page) {
         renderCustomSkills();
     }
 
+
     if (page === "careers") {
         renderCareers();
     }
+    
 
     if (page === "jobs") {
         renderJobs();
