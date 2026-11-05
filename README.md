@@ -17,3 +17,5 @@ student skill mapping
 internship opportunitits
 carrere guidance
 placement support
+## project scope
+edulink focuses on improving communication between educational institution and industries
