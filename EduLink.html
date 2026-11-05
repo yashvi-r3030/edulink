@@ -581,6 +581,8 @@
     `);
   }
 
+
+
   async function resetDemoPassword(encodedEmail) {
     const password = document.getElementById('resetPassword').value;
     const confirm = document.getElementById('resetConfirmPassword').value;
@@ -600,8 +602,10 @@
     } catch (error) {
       showError(error.message || 'Unable to update the demo password.');
     }
-    
+
   }
+
+  
 
   async function hashPassword(value) {
     if (window.crypto && crypto.subtle) {
