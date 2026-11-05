@@ -153,7 +153,7 @@ function goTo(page) {
     if (page === "careers") {
         renderCareers();
     }
-    
+
 
     if (page === "jobs") {
         renderJobs();
@@ -167,7 +167,7 @@ function goTo(page) {
 }
 
 
-/* 4. INTEREST SELECTION */
+/* 4. INTEREST SELECTION for*/
 
 function renderInterests() {
     var grid = document.getElementById("interestGrid");
