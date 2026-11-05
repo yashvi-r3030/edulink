@@ -19,3 +19,7 @@ carrere guidance
 placement support
 ## project scope
 edulink focuses on improving communication between educational institution and industries
+## project benefits
+improves student employability
+connects academic knowlede with practical needs
+encourages skill based learning
