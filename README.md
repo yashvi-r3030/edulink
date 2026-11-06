@@ -26,3 +26,7 @@ encourages skill based learning
 ## future enhancements
 add careere development resources
 improve student industry interaction
+## Project Objective
+The main objective of EduLink is to help students
+explore their interests, identify suitable career
+paths, and discover educational and job opportunities.
