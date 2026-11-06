@@ -555,6 +555,7 @@
 
   function setAccountMode(mode) {
     accountMode = mode;
+
     const register = mode === 'register';
     document.getElementById('registerFields').hidden = !register;
     document.getElementById('loginFields').hidden = register;
@@ -566,6 +567,7 @@
     document.getElementById('accountNotice').className = 'notice';
   }
   function openLogin() { goTo('account'); setAccountMode('login'); }
+
 
   function forgotPassword() {
     const email = document.getElementById('loginEmail').value.trim().toLowerCase();
