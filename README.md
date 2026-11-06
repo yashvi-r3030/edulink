@@ -39,6 +39,7 @@ paths, and discover educational and job opportunities.
  JavaScript
  Visual Studio Code
  Git and GitHub
+ 
  ## Purpose
 EduLink aims to make career exploration easier for students by connecting their interests, skills, and educational goals with suitable opportunities.
 ## Target User
