@@ -41,3 +41,8 @@ paths, and discover educational and job opportunities.
  Git and GitHub
  ## Purpose
 EduLink aims to make career exploration easier for students by connecting their interests, skills, and educational goals with suitable opportunities.
+## Target User
+ College students exploring career options
+ Students looking for internships
+ Beginners interested in learning new skills
+ Students searching for suitable job opportunities
