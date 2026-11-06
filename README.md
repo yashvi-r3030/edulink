@@ -30,6 +30,7 @@ improve student industry interaction
 The main objective of EduLink is to help students
 explore their interests, identify suitable career
 paths, and discover educational and job opportunities.
+
 ##  extra Feature
  Explore different career categories
  Select interests and skills
@@ -39,7 +40,7 @@ paths, and discover educational and job opportunities.
  JavaScript
  Visual Studio Code
  Git and GitHub
- 
+
  ## Purpose
 EduLink aims to make career exploration easier for students by connecting their interests, skills, and educational goals with suitable opportunities.
 ## Target User
