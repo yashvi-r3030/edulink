@@ -31,5 +31,11 @@ The main objective of EduLink is to help students
 explore their interests, identify suitable career
 paths, and discover educational and job opportunities.
 ##  extra Feature
-- Explore different career categories
-- Select interests and skills
+ Explore different career categories
+ Select interests and skills
+## Technologies Used
+ HTML
+ CSS
+ JavaScript
+ Visual Studio Code
+ Git and GitHub
