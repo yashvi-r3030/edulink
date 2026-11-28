@@ -186,6 +186,12 @@ a {
     font-size: 42px;
     letter-spacing: 1px;
     color: var(--green);
+
+/* Move Continue button down on first page */
+#screen-logo .btn {
+    margin-top: 40px;
+}
+
 }
 
 .splash-tagline {
