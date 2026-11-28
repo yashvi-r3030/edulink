@@ -33,7 +33,7 @@ explore their interests, identify suitable career
 paths, and discover educational and job opportunities.
 
 ##  extra Feature
- Explore different career categories
+ Explore different career categories   
  Select interests and skills
 ## Technologies Used
  HTML
